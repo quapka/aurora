@@ -8,7 +8,7 @@ on:
   pull_request:
   pull_request_target:
 jobs:
-  lint-code:
+  base-job:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,56 +23,23 @@ jobs:
         run: cargo --version
       - name: "Check openssl version"
         run: openssl version -a
+
+  lint-code: *base-job
+    steps:
       - run: cargo fmt -- --check
-  test-code:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      statuses: read
-    container: "nisectuni/qubip-ossl-rust-runner:latest-nix"
+
+  test-code: *base-job
     steps:
-      - name: ⤵️ Check out code from GitHub
-        uses: actions/checkout@v1
-      - name: "Check rustc version"
-        run: rustc --version
-      - name: "Check cargo version"
-        run: cargo --version
-      - name: "Check openssl version"
-        run: openssl version -a
       - name: "Execute cargo test"
         run: cargo test
-  just-list:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      statuses: read
-    container: "nisectuni/qubip-ossl-rust-runner:latest-nix"
+
+  just-list: *base-job
     steps:
-      - name: ⤵️ Check out code from GitHub
-        uses: actions/checkout@v1
-      - name: "Check rustc version"
-        run: rustc --version
-      - name: "Check cargo version"
-        run: cargo --version
-      - name: "Check openssl version"
-        run: openssl version -a
       - name: "Build"
         run: cargo build
       - run: openssl list -verbose -providers -provider $PWD/target/debug/libaurora.so
       - run: openssl list -verbose -all-algorithms -provider $PWD/target/debug/libaurora.so
-  build-doc:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      statuses: read
-    container: "nisectuni/qubip-ossl-rust-runner:latest-nix"
+
+  build-doc: *base-job
     steps:
-      - name: ⤵️ Check out code from GitHub
-        uses: actions/checkout@v1
-      - name: "Check rustc version"
-        run: rustc --version
-      - name: "Check cargo version"
-        run: cargo --version
-      - name: "Check openssl version"
-        run: openssl version -a
       - run: cargo doc --document-private-items
