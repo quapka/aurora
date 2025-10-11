@@ -8,23 +8,23 @@ on:
   pull_request:
   pull_request_target:
 
-jobs:
-  base: &base
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      statuses: read
-    container: "nisectuni/qubip-ossl-rust-runner:latest-nix"
-    steps:
-      - name: ⤵️ Check out code from GitHub
-        uses: actions/checkout@v1
-      - name: "Check rustc version"
-        run: rustc --version
-      - name: "Check cargo version"
-        run: cargo --version
-      - name: "Check openssl version"
-        run: openssl version -a
+base: &base
+  runs-on: ubuntu-latest
+  permissions:
+    contents: read
+    statuses: read
+  container: "nisectuni/qubip-ossl-rust-runner:latest-nix"
+  steps:
+    - name: ⤵️ Check out code from GitHub
+      uses: actions/checkout@v1
+    - name: "Check rustc version"
+      run: rustc --version
+    - name: "Check cargo version"
+      run: cargo --version
+    - name: "Check openssl version"
+      run: openssl version -a
 
+jobs:
   lint-code:
     <<: *base
     steps:
