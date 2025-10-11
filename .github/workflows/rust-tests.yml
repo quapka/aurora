@@ -9,7 +9,7 @@ on:
   pull_request_target:
 
 jobs:
-  .base: &base_job
+  base: &base
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,22 +25,26 @@ jobs:
       - name: "Check openssl version"
         run: openssl version -a
 
-  lint-code: *base_job
+  lint-code:
+    <<: *base
     steps:
       - run: cargo fmt -- --check
 
-  test-code: *base_job
+  test-code:
+    <<: *base
     steps:
       - name: "Execute cargo test"
         run: cargo test
 
-  just-list: *base_job
+  just-list:
+    <<: *base
     steps:
       - name: "Build"
         run: cargo build
       - run: openssl list -verbose -providers -provider $PWD/target/debug/libaurora.so
       - run: openssl list -verbose -all-algorithms -provider $PWD/target/debug/libaurora.so
 
-  build-doc: *base_job
+  build-doc:
+    <<: *base
     steps:
       - run: cargo doc --document-private-items
