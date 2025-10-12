@@ -73,4 +73,8 @@ fn main() {
     });
     compile_with_rasn().expect("rasn-compiler failed");
     println!("cargo:rustc-env=CARGO_GIT_DESCRIBE={}", git_describe);
+
+    if env::var("PROFILE").unwrap_or_default() != "debug" {
+        panic!("Not production ready!");
+    }
 }
